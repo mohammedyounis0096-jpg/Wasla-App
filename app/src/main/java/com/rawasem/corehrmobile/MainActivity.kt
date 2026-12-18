@@ -67,6 +67,23 @@ class MainActivity : Activity() {
                 return try { startActivity(Intent(Intent.ACTION_VIEW, uri)); true }
                 catch (_: Exception) { true }
             }
+
+            override fun onPageFinished(view: WebView, url: String) {
+                super.onPageFinished(view, url)
+                if (url.startsWith(home)) {
+                    view.evaluateJavascript(
+                        """
+                        (function() {
+                          var form = document.querySelector('form');
+                          if (!form) return;
+                          var panel = form.closest('.login-card, .login-container, .auth-card, .card') || form;
+                          panel.style.transform = 'translateY(22px)';
+                        })();
+                        """.trimIndent(),
+                        null
+                    )
+                }
+            }
         }
         web.webChromeClient = WebChromeClient()
         setContentView(FrameLayout(this).apply { addView(web, FrameLayout.LayoutParams(-1, -1)) })
