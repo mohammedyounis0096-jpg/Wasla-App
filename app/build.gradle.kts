@@ -17,18 +17,10 @@ android {
 
     signingConfigs {
         create("release") {
-            storeFile = file(requireNotNull(System.getenv("ANDROID_KEYSTORE_PATH")) {
-                "ANDROID_KEYSTORE_PATH is not configured"
-            })
-            storePassword = requireNotNull(System.getenv("ANDROID_KEYSTORE_PASSWORD")) {
-                "ANDROID_KEYSTORE_PASSWORD is not configured"
-            }
-            keyAlias = requireNotNull(System.getenv("ANDROID_KEY_ALIAS")) {
-                "ANDROID_KEY_ALIAS is not configured"
-            }
-            keyPassword = requireNotNull(System.getenv("ANDROID_KEY_PASSWORD")) {
-                "ANDROID_KEY_PASSWORD is not configured"
-            }
+            storeFile = file(System.getenv("ANDROID_KEYSTORE_PATH") ?: "release-keystore-not-configured.jks")
+            storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
+            keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: "velo-release"
+            keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: ""
         }
     }
 
