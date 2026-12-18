@@ -5,11 +5,11 @@ import android.app.Activity
 import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
 import android.os.Environment
 import android.util.Log
-import android.view.View
 import android.webkit.CookieManager
 import android.webkit.DownloadListener
 import android.webkit.URLUtil
@@ -18,40 +18,34 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
-import android.widget.ProgressBar
 import android.widget.Toast
-import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebSettingsCompat
 import androidx.webkit.WebViewFeature
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
-    private lateinit var progress: ProgressBar
     private val startUrl = "https://corehr.rawasem-sa.com/login.php"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = Color.WHITE
+        window.navigationBarColor = Color.WHITE
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility =
+            android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or
+            android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
 
         val root = FrameLayout(this)
-        webView = WebView(this)
-        progress = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
-            max = 100
+        webView = WebView(this).apply {
+            isVerticalScrollBarEnabled = false
+            isHorizontalScrollBarEnabled = false
+            overScrollMode = android.view.View.OVER_SCROLL_NEVER
+            setBackgroundColor(Color.WHITE)
         }
-
         root.addView(webView, FrameLayout.LayoutParams(-1, -1))
-        root.addView(progress, FrameLayout.LayoutParams(-1, dp(3)))
-        ViewCompat.setOnApplyWindowInsetsListener(root) { view, insets ->
-            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
-            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            insets
-        }
         setContentView(root)
-        ViewCompat.requestApplyInsets(root)
 
         CookieManager.getInstance().setAcceptCookie(true)
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false)
@@ -72,19 +66,19 @@ class MainActivity : Activity() {
             mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
         }
 
-        // Enable WebAuthn/passkeys in WebView where the installed Android System WebView supports it.
+        // Use account-bound WebAuthn/passkeys only when the installed Android WebView supports them.
         if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_AUTHENTICATION)) {
             try {
                 WebSettingsCompat.setWebAuthenticationSupport(
                     webView.settings,
                     WebSettingsCompat.WEB_AUTHENTICATION_SUPPORT_FOR_APP
                 )
-                Log.i("Wasla", "WebAuthn support enabled for this app.")
+                Log.i("Velo", "WebAuthn support enabled.")
             } catch (error: Exception) {
-                Log.e("Wasla", "Could not enable WebAuthn support.", error)
+                Log.e("Velo", "Could not enable WebAuthn support.", error)
             }
         } else {
-            Log.w("Wasla", "This Android System WebView version does not support WebAuthn.")
+            Log.w("Velo", "WebAuthn is unavailable in this Android System WebView.")
         }
 
         webView.webViewClient = object : WebViewClient() {
@@ -95,13 +89,7 @@ class MainActivity : Activity() {
                 return openExternal(uri)
             }
         }
-
-        webView.webChromeClient = object : WebChromeClient() {
-            override fun onProgressChanged(view: WebView, newProgress: Int) {
-                progress.progress = newProgress
-                progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
-            }
-        }
+        webView.webChromeClient = WebChromeClient()
 
         webView.setDownloadListener(DownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             try {
@@ -155,6 +143,4 @@ class MainActivity : Activity() {
         }
         super.onDestroy()
     }
-
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 }
