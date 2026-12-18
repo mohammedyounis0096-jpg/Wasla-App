@@ -2,12 +2,14 @@ package com.rawasem.corehrmobile
 
 import android.app.Activity
 import android.content.Intent
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Typeface
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.FrameLayout
-import android.widget.ImageView
+import android.view.View
 
 class SplashActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
@@ -19,21 +21,12 @@ class SplashActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.setBackgroundDrawableResource(android.R.color.black)
-
-        val root = FrameLayout(this).apply {
-            setBackgroundColor(Color.BLACK)
-        }
-        val logo = ImageView(this).apply {
-            setImageResource(R.drawable.ic_wasla_splash)
-            scaleType = ImageView.ScaleType.FIT_CENTER
-        }
-        val params = FrameLayout.LayoutParams(dp(20), dp(20))
-        params.gravity = android.view.Gravity.CENTER
-        root.addView(logo, params)
-        setContentView(root)
-
-        handler.postDelayed(openApp, 450L)
+        window.statusBarColor = Color.rgb(3, 4, 6)
+        window.navigationBarColor = Color.rgb(3, 4, 6)
+        @Suppress("DEPRECATION")
+        window.decorView.systemUiVisibility = 0
+        setContentView(VeloSplashView(this))
+        handler.postDelayed(openApp, 850L)
     }
 
     override fun onDestroy() {
@@ -41,5 +34,39 @@ class SplashActivity : Activity() {
         super.onDestroy()
     }
 
-    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+    private class VeloSplashView(activity: Activity) : View(activity) {
+        private val density = resources.displayMetrics.density
+        private val gridPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(16, 20, 25)
+            strokeWidth = density
+            style = Paint.Style.STROKE
+        }
+        private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = Color.rgb(248, 249, 250)
+            textSize = 46f * resources.displayMetrics.scaledDensity
+            typeface = Typeface.create("sans-serif", Typeface.BOLD)
+            textAlign = Paint.Align.CENTER
+            letterSpacing = 0.035f
+        }
+
+        override fun onDraw(canvas: Canvas) {
+            super.onDraw(canvas)
+            canvas.drawColor(Color.rgb(3, 4, 6))
+
+            val step = 32f * density
+            var x = 0f
+            while (x <= width) {
+                canvas.drawLine(x, 0f, x, height.toFloat(), gridPaint)
+                x += step
+            }
+            var y = 0f
+            while (y <= height) {
+                canvas.drawLine(0f, y, width.toFloat(), y, gridPaint)
+                y += step
+            }
+
+            val baseline = height / 2f - (textPaint.ascent() + textPaint.descent()) / 2f
+            canvas.drawText("Velo", width / 2f, baseline, textPaint)
+        }
+    }
 }
