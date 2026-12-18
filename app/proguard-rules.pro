@@ -1,1 +1,1 @@
-# CoreHR Mobile ProGuard rules
+# Velo application rules
