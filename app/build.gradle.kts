@@ -11,12 +11,30 @@ android {
         applicationId = "com.rawasem.corehrmobile"
         minSdk = 23
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.2.0"
+        versionCode = 4
+        versionName = "1.3.0"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file(requireNotNull(System.getenv("ANDROID_KEYSTORE_PATH")) {
+                "ANDROID_KEYSTORE_PATH is not configured"
+            })
+            storePassword = requireNotNull(System.getenv("ANDROID_KEYSTORE_PASSWORD")) {
+                "ANDROID_KEYSTORE_PASSWORD is not configured"
+            }
+            keyAlias = requireNotNull(System.getenv("ANDROID_KEY_ALIAS")) {
+                "ANDROID_KEY_ALIAS is not configured"
+            }
+            keyPassword = requireNotNull(System.getenv("ANDROID_KEY_PASSWORD")) {
+                "ANDROID_KEY_PASSWORD is not configured"
+            }
+        }
     }
 
     buildTypes {
         release {
+            signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = false
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
